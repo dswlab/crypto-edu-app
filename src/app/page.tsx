@@ -5,7 +5,7 @@ import { Lock, Unlock, Key, Type, Binary, ArrowRightLeft } from "lucide-react";
 
 export default function CryptoApp() {
   const [inputText, setInputText] = useState("");
-  const [key, setKey] = useState("42"); // Default 8-bit key (as decimal)
+  const [key, setKey] = useState("42");
   const [output, setOutput] = useState("");
   const [mode, setMode] = useState<"encrypt" | "decrypt">("encrypt");
   const [stepDetails, setStepDetails] = useState<{
@@ -14,8 +14,8 @@ export default function CryptoApp() {
     xorResult: string;
   } | null>(null);
 
-  // Ensure key is always a valid 8-bit number (0-255)
-  const validateKey = (val: string) => {
+  const handleKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
     let num = parseInt(val, 10);
     if (isNaN(num)) num = 0;
     if (num > 255) num = 255;
@@ -23,52 +23,6 @@ export default function CryptoApp() {
     setKey(num.toString());
   };
 
-  const handleKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setKey(val);
-    validateKey(val);
-  };
-
-  const encrypt = (text: string, keyVal: number) => {
-    let binaryStr = "";
-    let hexResult = "";
-    let steps: any = { original: text, binary: "", xorResult: "" };
-
-    for (let i = 0; i < text.length; i++) {
-      const charCode = text.charCodeAt(i);
-      const binary = charCode.toString(2).padStart(8, "0");
-      binaryStr += binary + " ";
-
-      const xored = charCode ^ keyVal;
-      hexResult += xored.toString(16).padStart(2, "0");
-    }
-
-    steps.binary = binaryStr.trim();
-    steps.xorResult = hexResult;
-    setStepDetails(steps);
-    setOutput(hexResult);
-    return hexResult;
-  };
-
-  const decrypt = (hex: string, keyVal: number) => {
-    let resultText = "";
-    let binaryStr = "";
-    let steps: any = { original: "", binary: "", xorResult: "" };
-
-    // Hex string is pairs of characters
-    for (let i = 0; i < hex.length; i += 2) {
-      const pair = hex.substring(i, i + 2);
-      if (pair.length < 2) break;
-      const byte = parseInt(pair, 16);
-      const originalCharCode = byte ^ keyVal;
-      const char = String.fromCharCode(original.charCodeAt(0) === undefined ? 0 : originalCharCode); // This logic is slightly flawed in the draft, let's fix below
-
-      // Corrected decryption loop
-    }
-    return ""; // Placeholder for rewrite
-  };
-
-  // Re-implementing properly
   const runProcess = () => {
     const k = parseInt(key, 10) || 0;
     if (mode === "encrypt") {
@@ -91,12 +45,10 @@ export default function CryptoApp() {
       });
       setOutput(finalHex);
     } else {
-      // Decrypt mode (hex to text)
       let decryptedText = "";
       let binaryParts: string[] = [];
       let hexParts: string[] = [];
 
-      // Clean input (remove spaces if any)
       const cleanHex = inputText.replace(/\s/g, "");
 
       for (let i = 0; i < cleanHex.length; i += 2) {
@@ -120,28 +72,23 @@ export default function CryptoApp() {
     }
   };
 
-  // Trigger calculation on input change
   useEffect(() => {
-    if (inputText || mode === "decrypt") {
-       runProcess();
-    }
+    runProcess();
   }, [inputText, key, mode]);
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-blue-50 to-white p-4 md:p-8">
       <div className="max-w-3xl mx-auto">
-        {/* Header */}
         <header className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-black text-blue-600 mb-4 flex items-center justify-center gap-3">
             <Lock className="w-10 h-10" />
             비밀 암호 만들기
           </h1>
-            <p className="text-gray-600 text-lg font-medium">
-              알파벳을 이진수로 바꾸고 마법의 키로 섞어보세요!
-            </p>
+          <p className="text-gray-600 text-lg font-medium">
+            알파벳을 이진수로 바꾸고 마법의 키로 섞어보세요!
+          </p>
         </header>
 
-        {/* Mode Switcher */}
         <div className="flex justify-center mb-8">
           <div className="bg-white p-1 rounded-full shadow-md flex border border-blue-100">
             <button
@@ -164,7 +111,6 @@ export default function CryptoApp() {
         </div>
 
         <div className="grid gap-8">
-          {/* Input Card */}
           <section className="bg-white rounded-3xl shadow-xl p-6 border-t-8 border-blue-400 transform hover:scale-[1.01] transition-transform">
             <div className="flex items-center gap-2 mb-4 text-blue-700 font-bold text-xl">
               {mode === "encrypt" ? <Type className="w-6 h-6" /> : <Unlock className="w-6 h-6" />}
@@ -178,7 +124,6 @@ export default function CryptoApp() {
             />
           </section>
 
-          {/* Key Card */}
           <section className="bg-white rounded-3xl shadow-xl p-6 border-t-8 border-yellow-400 transform hover:scale-[1.01] transition-transform">
             <div className="flex items-center gap-2 mb-4 text-yellow-700 font-bold text-xl">
               <Key className="w-6 h-6" />
@@ -186,7 +131,7 @@ export default function CryptoApp() {
             </div>
             <input
               type="number"
-              className="w-full p-4 text-3xl font-mono border-2 border-yellow-100 rounded-2xl focus:border-yellow-400 focus에는:ring-4 focus:ring-yellow-50 transition-all outline-none"
+              className="w-full p-4 text-3xl font-mono border-2 border-yellow-100 rounded-2xl focus:border-yellow-400 focus:ring-4 focus:ring-yellow-50 transition-all outline-none"
               value={key}
               onChange={handleKeyChange}
               min="0"
@@ -194,9 +139,8 @@ export default function CryptoApp() {
             />
           </section>
 
-          {/* Output Card */}
           <section className="bg-blue-600 rounded-3xl shadow-2xl p-6 text-white transform hover:scale-[1.01] transition-transform">
-            <div className="flex items-center gap-2 mb-4 font-bold text-xl">
+            <div className="flex items_center gap-2 mb-4 font-bold text-xl">
               <ArrowRightLeft className="w-6 h-6" />
               {mode === "encrypt" ? "완성된 암호!" : "풀린 내용!"}
             </div>
@@ -205,7 +149,6 @@ export default function CryptoApp() {
             </div>
           </section>
 
-          {/* Step-by-step Breakdown (Educational) */}
           {stepDetails && (
             <section className="bg-white rounded-3xl shadow-lg p-6 border-2 border-dashed border-blue-200">
               <h3 className="text-xl font-bold text-blue-800 mb-4 flex items-center gap-2">
